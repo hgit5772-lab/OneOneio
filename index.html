@@ -87,7 +87,7 @@ h1{font-style:italic;font-size:clamp(32px,5vw,58px);background:linear-gradient(9
 <label>Duration<select id="duration"><option value="5">5 seconds<option value="10">10 seconds<option value="15">15 seconds<option value="30">30 seconds</select></label>
 <label>Aspect ratio<select id="aspect"><option>16:9<option>9:16<option>1:1</select></label>
 <label>Style<select id="style"><option>Realistic<option>Cinematic<option>Anime<option>3D<option>Photorealistic<option>Artistic</select></label>
-<label>Quality<select id="quality"><option>Standard<option>High<option>Ultra</select></label>
+<label>Video Quality<select id="quality"><option value="720p">720p HD<option value="1080p" selected>1080p Full HD<option value="4K">4K Ultra HD</select></label>
 <label>Sound<select id="sound"><option value="auto">Automatic sound<option value="clone">Clone my voice<option value="male_1">Voice 1 (male)<option value="female_2">Voice 2 (female)<option value="male_3">Voice 3 (male)<option value="female_4">Voice 4 (female)<option value="none">No sound</select></label>
 </div>
 <div class="row"><label><input type="checkbox" id="music"> Background music matched to prompt</label></div>
@@ -153,7 +153,7 @@ function sync(){
  const m=MODES[mode],x=$('extras').checked;
  $('title').textContent=m.name;document.querySelectorAll('.tile').forEach(t=>t.classList.toggle('on',t.dataset.m===mode));$('textBox').hidden=!allowed().includes('text');
  $('duration').disabled=!m.video;$('aspect').disabled=!(m.video||m.shape);
- for(const id of['output_type','style','quality','negative','music'])$(id).disabled=!x;
+ for(const id of['output_type','style','negative','music'])$(id).disabled=!x;
  $('sound').disabled=!(m.video||mode==='text_to_audio');
  $('consentRow').hidden=$('sound').disabled||$('sound').value!=='clone';
  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.m===mode));
@@ -171,18 +171,22 @@ async function generate(){
  if(!$('sound').disabled)fd.append('sound_mode',$('sound').value);
  if(m.video)fd.append('duration',$('duration').value);
  if(m.video||m.shape)fd.append('aspect',$('aspect').value);
- if($('extras').checked){for(const id of['output_type','style','quality'])fd.append(id,$(id).value);fd.append('negative_prompt',$('negative').value);fd.append('music',$('music').checked)}
- const meta={mode,prompt:text,duration:m.video?$('duration').value+'s':'',aspect:(m.video||m.shape)?$('aspect').value:'',quality:$('extras').checked?$('quality').value:''};
+ fd.append('quality',$('quality').value);
+ fd.append('output_type',$('output_type').value);
+ fd.append('style',$('style').value);
+ fd.append('negative_prompt',$('negative').value);
+ fd.append('music',$('music').checked);
+ const meta={mode,prompt:text,duration:m.video?$('duration').value+'s':'',aspect:(m.video||m.shape)?$('aspect').value:'',quality:$('quality').value};
  controller=new AbortController();$('go').disabled=true;$('cancel').hidden=false;message('');
- $('output').replaceChildren(el('div',{className:'spin'}),el('p',{textContent:'Generating. Waiting for the server…'}));
+ $('output').replaceChildren(el('div',{className:'spin'}),el('p',{textContent:'Generating in '+$('quality').value+'. Waiting for the server…'}));
  try{
   const r=await request('/generate',{method:'POST',body:fd},CONFIG.timeout,controller);
   let d;try{d=await r.json()}catch{throw Error('The server did not return valid JSON (HTTP '+r.status+').')}
   if(!r.ok||d?.result!=='success')throw Error(d?.error||d?.message||'Generation failed (HTTP '+r.status+').');
-  const item={...meta,id:d.id||d.job_id||'',score:d.quality_score??'',time:Date.now(),video:safeUrl(d.video_url),image:safeUrl(d.image_url),audio:safeUrl(d.audio_url),out:d.text||d.transcript||d.description||''};
+  const item={...meta,id:d.id||d.job_id||'',score:d.quality_score??'',time:Date.now(),video:safeUrl(d.video_url),image:safeUrl(d.image_url),audio:safeUrl(d.audio_url),out:d.text||d.transcript||d.description||'',quality:d.quality||meta.quality};
   const want=m.video?'video':meta.mode==='text_to_image'?'image':meta.mode==='text_to_audio'?'audio':'out';
   if(!item[want])throw Error('The server replied “success” but sent no '+(want==='out'?'text':want+'_url')+'. Check the backend. Reply: '+JSON.stringify(d).slice(0,300));
-  show(item);const h=store.get('history',[]);h.unshift(item);store.set('history',h.slice(0,50));drawHistory();message('Generation complete.','ok');
+  show(item);const h=store.get('history',[]);h.unshift(item);store.set('history',h.slice(0,50));drawHistory();message('Generation complete in '+item.quality+'.','ok');
  }catch(e){$('output').replaceChildren(el('p',{className:'err',textContent:e.message}))}
  finally{$('go').disabled=false;$('cancel').hidden=true;controller=null}
 }
@@ -196,7 +200,7 @@ function show(i){
   const n=el(tag,{src:i[k],controls:true,alt:i.prompt});if(k==='image')n.onclick=()=>n.classList.toggle('zoom');
   nodes.push(n,el('div',{},el('button',{textContent:'Download '+k,onclick:()=>download(i[k],'oneonio-'+i.time+'.'+ext)})))}
  if(i.out)nodes.push(el('p',{textContent:i.out}),el('button',{textContent:'Download text',onclick:()=>download(URL.createObjectURL(new Blob([i.out])),'oneonio.txt')}));
- const info=[['Mode',MODES[i.mode]?.name],['Prompt',i.prompt],['Duration',i.duration],['Aspect ratio',i.aspect],['Quality',i.quality],['Quality score',i.score],['Created',new Date(i.time).toLocaleString()],['ID',i.id]];
+ const info=[['Mode',MODES[i.mode]?.name],['Prompt',i.prompt],['Duration',i.duration],['Aspect ratio',i.aspect],['Video Quality',i.quality],['Quality score',i.score],['Created',new Date(i.time).toLocaleString()],['ID',i.id]];
  nodes.push(...info.filter(x=>x[1]!==''&&x[1]!=null).map(([a,b])=>el('div',{className:'muted',textContent:a+': '+b})));
  $('output').replaceChildren(...nodes);
 }
@@ -204,7 +208,7 @@ function drawHistory(){
  const q=$('search').value.toLowerCase(),list=store.get('history',[]).filter(i=>i.prompt.toLowerCase().includes(q));
  $('history').replaceChildren(...list.map(i=>el('div',{className:'card'},
   i.image?el('img',{src:i.image,alt:''}):i.video?el('video',{src:i.video,preload:'metadata',muted:true}):el('div',{textContent:MODES[i.mode]?.icon}),
-  el('div',{textContent:i.prompt||MODES[i.mode]?.name}),el('small',{className:'muted',textContent:new Date(i.time).toLocaleDateString()}),
+  el('div',{textContent:i.prompt||MODES[i.mode]?.name}),el('small',{className:'muted',textContent:(i.quality||'')+' | '+new Date(i.time).toLocaleDateString()}),
   el('div',{className:'row'},el('button',{textContent:'Preview',onclick:()=>{show(i);$('output').scrollIntoView()}}),
   el('button',{textContent:'Download',onclick:()=>{const u=i.video||i.image||i.audio||URL.createObjectURL(new Blob([i.out]));download(u,'oneonio-'+i.time+(i.video?'.mp4':i.image?'.png':i.audio?'.wav':'.txt'))}}),
   el('button',{textContent:'Delete',onclick:()=>{store.set('history',store.get('history',[]).filter(x=>x.time!==i.time));drawHistory()}})))));
