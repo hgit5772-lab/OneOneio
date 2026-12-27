@@ -39,6 +39,21 @@ img,video,audio{max-width:100%}.drop img,.drop video{max-height:150px}
 .card img,.card video{width:100%;height:120px;object-fit:cover}
 dialog{background:var(--bg2);color:var(--t);border:1px solid var(--line);border-radius:14px;width:min(440px,92vw)}
 @media(max-width:640px){nav{inset:auto 0 0 0;width:auto;flex-direction:row;padding:4px;z-index:5}nav .logo{display:none}nav button{min-width:66px}main{margin:0;padding-bottom:100px}}
+body{background:#07070f}.light body,body.light{background:var(--bg)}
+nav{backdrop-filter:blur(14px)}
+main{position:relative;background:radial-gradient(40% 380px at 30% 0,#0ea5e955,transparent),radial-gradient(40% 420px at 65% 0,#7c3aed88,transparent),radial-gradient(30% 320px at 90% 60px,#db277755,transparent);background-repeat:no-repeat}
+h1{font-style:italic;font-size:clamp(32px,5vw,58px);background:linear-gradient(90deg,#7dd3fc,#c4b5fd,#f9a8d4);-webkit-background-clip:text;background-clip:text;color:transparent}
+.panel{box-shadow:0 30px 70px #0008,inset 0 1px #ffffff1f}
+#studio textarea{background:transparent;border:0;font-size:17px;resize:vertical}
+#go{box-shadow:0 6px 0 #4c1d95,0 14px 30px #7c3aed88;transition:.15s}#go:active{transform:translateY(5px);box-shadow:0 1px 0 #4c1d95}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px;max-width:1100px;margin:30px auto;perspective:900px}
+.tile{display:flex;gap:18px;align-items:center;text-align:left;padding:22px;border-radius:18px;background:linear-gradient(145deg,#24244a,#11112b);color:#fff;box-shadow:0 18px 35px #0009;transform-style:preserve-3d}
+.tile.on{border-color:var(--p2);box-shadow:0 0 30px #7c3aed88}.tile small{display:block;color:#c4c4d4}.tile>span:last-child{transform:translateZ(35px)}
+.cube{width:42px;height:42px;position:relative;flex:none;transform-style:preserve-3d;animation:spin3d 9s linear infinite}
+.cube i{position:absolute;inset:0;border:1px solid #fff8;border-radius:6px;background:linear-gradient(135deg,var(--c),#0006)}
+.cube i:nth-child(1){transform:translateZ(21px)}.cube i:nth-child(2){transform:rotateY(180deg) translateZ(21px)}.cube i:nth-child(3){transform:rotateY(90deg) translateZ(21px)}.cube i:nth-child(4){transform:rotateY(-90deg) translateZ(21px)}.cube i:nth-child(5){transform:rotateX(90deg) translateZ(21px)}.cube i:nth-child(6){transform:rotateX(-90deg) translateZ(21px)}
+@keyframes spin3d{from{transform:rotateX(-25deg) rotateY(0)}to{transform:rotateX(-25deg) rotateY(360deg)}}
+@media(prefers-reduced-motion:reduce){.cube{animation:none;transform:rotateX(-25deg) rotateY(35deg)}}
 </style>
 </head>
 <body>
@@ -56,9 +71,10 @@ dialog{background:var(--bg2);color:var(--t);border:1px solid var(--line);border-
 <button id="gear">Settings</button>
 </header>
 <p id="warn" class="panel err" hidden></p>
-<h1>Create Anything. Imagine Everything.</h1>
-<p class="sub">Turn your ideas into stunning videos, images, and audio with AI-powered creativity.</p>
+<h1>You imagine it. We create it.</h1>
+<p class="sub">Turn your ideas into stunning videos, images, and text with AI-powered creativity.</p>
 <div id="stats" class="row" style="justify-content:center;gap:28px"></div>
+<div class="cards" id="tiles"></div>
 <section class="panel" id="studio">
 <h2 id="title"></h2>
 <div id="textBox">
@@ -79,7 +95,7 @@ dialog{background:var(--bg2);color:var(--t);border:1px solid var(--line);border-
 <div class="row"><label id="consentRow" hidden><input type="checkbox" id="consent"> This is my own voice, or I have the speaker’s explicit permission.</label></div>
 <div class="row"><span id="msg" role="alert"></span><button id="cancel" hidden>Cancel</button><button id="go">Generate</button></div>
 </section>
-<section class="panel"><h2>Result</h2><div id="output"><p class="muted">Your creation will appear here. Pick a mode, add your input, then select Generate.</p></div></section>
+<section class="panel" id="result"><h2>Result</h2><div id="output"><p class="muted">Your creation will appear here. Pick a mode, add your input, then select Generate.</p></div></section>
 <section class="panel" id="assets"><div class="row"><h2>My creations</h2><input type="text" id="search" placeholder="Search prompts" style="max-width:260px;margin-left:auto"></div><div class="grid" id="history"></div></section>
 </main>
 <dialog id="dlg"><h3 id="dTitle"></h3><div id="dBody"></div><div id="cfg">
@@ -87,14 +103,11 @@ dialog{background:var(--bg2);color:var(--t);border:1px solid var(--line);border-
 <label class="row"><input type="checkbox" id="extras"> My backend accepts style, quality, output_type, negative_prompt and music</label></div>
 <form method="dialog" class="row"><button>Close</button></form></dialog>
 <script>
-const CONFIG={api:'http://10.11.4.84:3000',timeout:600000,maxMB:{image:10,voice:20,video:100},
-stats:[['60+','Creative templates'],['2M+','Creations'],['96%','Generation success'],['4.9/5','User rating']]};
+const CONFIG={api:'http://10.11.4.84:3000',timeout:600000,maxMB:{image:10,voice:20,video:100},stats:[]};
 const MODES={
-text_to_video:{name:'Text to Video',icon:'🎬',need:['text'],may:[],video:1},
-video_to_text:{name:'Video to Text',icon:'📝',need:['video'],may:[]},
-text_to_image:{name:'Text to Image',icon:'🖼️',need:['text'],may:[],shape:1},
-image_to_video:{name:'Image to Video',icon:'🎞️',need:['image'],may:['text'],video:1},
-text_to_audio:{name:'Text to Audio',icon:'🔊',need:['text'],may:[]}};
+text_to_video:{name:'Text to Video',icon:'🎬',need:['text'],may:[],video:1,c:'#7c3aed',hint:'Turn a scene description into motion'},
+text_to_image:{name:'Text to Image',icon:'🖼️',need:['text'],may:[],shape:1,c:'#0ea5e9',hint:'Create artwork from your words'},
+audio_to_text:{name:'Audio to Text',icon:'🎙️',need:['voice'],may:[],c:'#db2777',hint:'Transcribe a recording or audio file'}};
 const TYPES={image:['jpg','jpeg','png','webp'],voice:['mp3','wav','m4a','webm','ogg','mp4'],video:['mp4','webm','mov']};
 const PROMPTS=['A paper boat sailing through a neon city after rain, cinematic','A calm doctor explaining heart health in a bright clinic, realistic','A red fox running across fresh snow at sunrise, slow motion','A floating island market at dusk, detailed 3D style'];
 const $=id=>document.getElementById(id);
@@ -118,11 +131,11 @@ function setFile(kind,file){
  if(file)files[kind]={file,url:URL.createObjectURL(file)};else delete files[kind];
  message('');drawUploads();
 }
-function allowed(){const m=MODES[mode],a=[...m.need,...m.may];if($('sound').value==='clone'&&mode!=='video_to_text'&&mode!=='text_to_image')a.push('voice');return a}
+function allowed(){const m=MODES[mode],a=[...m.need,...m.may];if($('sound').value==='clone'&&mode==='text_to_video')a.push('voice');return a}
 function drawUploads(){
- $('uploads').replaceChildren(...['image','voice','video'].filter(k=>allowed().includes(k)||files[k]).map(kind=>{
+ $('uploads').replaceChildren(...['voice'].filter(k=>allowed().includes(k)||files[k]).map(kind=>{
   const input=el('input',{type:'file',hidden:true,accept:TYPES[kind].map(x=>'.'+x).join(),onchange:e=>setFile(kind,e.target.files[0])});
-  const box=el('div',{className:'drop'},el('p',{textContent:'Drop '+kind+' here'}),input,el('button',{textContent:'Browse files',onclick:()=>input.click()}));
+  const box=el('div',{className:'drop'},el('p',{textContent:'Drop an audio file here'}),input,el('button',{textContent:'Browse files',onclick:()=>input.click()}));
   box.ondragover=e=>{e.preventDefault();box.classList.add('over')};box.ondragleave=()=>box.classList.remove('over');
   box.ondrop=e=>{e.preventDefault();box.classList.remove('over');setFile(kind,e.dataTransfer.files[0])};
   if(kind==='voice')box.append(el('button',{textContent:recorder?'Stop recording':'Record voice',onclick:record}));
@@ -139,7 +152,7 @@ async function record(){
 }
 function sync(){
  const m=MODES[mode],x=$('extras').checked;
- $('title').textContent=m.name;$('textBox').hidden=!allowed().includes('text');
+ $('title').textContent=m.name;document.querySelectorAll('.tile').forEach(t=>t.classList.toggle('on',t.dataset.m===mode));$('textBox').hidden=!allowed().includes('text');
  $('duration').disabled=!m.video;$('aspect').disabled=!(m.video||m.shape);
  for(const id of['output_type','style','quality','negative','music'])$(id).disabled=!x;
  $('sound').disabled=!(m.video||mode==='text_to_audio');
@@ -168,7 +181,8 @@ async function generate(){
   let d;try{d=await r.json()}catch{throw Error('The server did not return valid JSON (HTTP '+r.status+').')}
   if(!r.ok||d?.result!=='success')throw Error(d?.error||d?.message||'Generation failed (HTTP '+r.status+').');
   const item={...meta,id:d.id||d.job_id||'',score:d.quality_score??'',time:Date.now(),video:safeUrl(d.video_url),image:safeUrl(d.image_url),audio:safeUrl(d.audio_url),out:d.text||d.transcript||d.description||''};
-  if(!item.video&&!item.image&&!item.audio&&!item.out)throw Error('The server reported success but returned no output.');
+  const want=m.video?'video':meta.mode==='text_to_image'?'image':meta.mode==='text_to_audio'?'audio':'out';
+  if(!item[want])throw Error('The server replied “success” but sent no '+(want==='out'?'text':want+'_url')+'. Check the backend. Reply: '+JSON.stringify(d).slice(0,300));
   show(item);const h=store.get('history',[]);h.unshift(item);store.set('history',h.slice(0,50));drawHistory();message('Generation complete.','ok');
  }catch(e){$('output').replaceChildren(el('p',{className:'err',textContent:e.message}))}
  finally{$('go').disabled=false;$('cancel').hidden=true;controller=null}
@@ -200,6 +214,10 @@ function drawHistory(){
 function dialog(title,body,cfg){$('dTitle').textContent=title;$('dBody').textContent=body;$('cfg').hidden=!cfg;$('dlg').showModal()}
 for(const[k,m]of Object.entries(MODES)){const b=el('button',{onclick:()=>{mode=k;sync();$('studio').scrollIntoView({behavior:'smooth'})}},el('b',{textContent:m.icon}),m.name);b.dataset.m=k;$('nav').append(b)}
 $('nav').append(el('button',{onclick:()=>$('assets').scrollIntoView({behavior:'smooth'})},el('b',{textContent:'📁'}),'My creations'));
+for(const[k,m]of Object.entries(MODES)){const cube=el('span',{className:'cube'},...[1,2,3,4,5,6].map(()=>el('i')));cube.style.setProperty('--c',m.c);
+ const t=el('button',{className:'tile',onclick:()=>{mode=k;sync();$('studio').scrollIntoView({behavior:'smooth'})}},cube,el('span',{},el('strong',{textContent:m.name}),el('small',{textContent:m.hint})));t.dataset.m=k;
+ if(!matchMedia('(prefers-reduced-motion:reduce)').matches){t.onpointermove=e=>{const r=t.getBoundingClientRect();t.style.transform=`rotateY(${((e.clientX-r.left)/r.width-.5)*16}deg) rotateX(${(.5-(e.clientY-r.top)/r.height)*16}deg)`};t.onpointerleave=()=>t.style.transform=''}
+ $('tiles').append(t)}
 $('stats').append(...CONFIG.stats.map(([a,b])=>el('div',{},el('strong',{textContent:a+' '}),el('span',{className:'muted',textContent:b}))));
 $('text').oninput=()=>$('count').textContent=$('text').value.length+'/2000';
 const setText=t=>{$('text').value=t;$('text').oninput()};
