@@ -1,0 +1,42 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OneOnio - Dashboard</title>
+<style>body{background:#0a0a1f;color:#fff;font-family:Arial;margin:0;padding:20px}.top{display:flex;justify-content:space-between}.logo span{background:#7c3aed;padding:4px 10px;border-radius:8px}.btn{background:#7c3aed;color:#fff;padding:12px 20px;border-radius:10px;border:0}.btn2{background:#1e1e3f;color:#fff;padding:12px 20px;border-radius:10px;border:1px solid #333}.card{background:#1e1e3f;padding:16px;border-radius:12px;margin-top:16px}textarea,input{width:100%;padding:12px;border-radius:8px;border:0;margin:6px 0}#result{background:#fff;color:#000;padding:12px;border-radius:8px;min-height:80px;margin-top:10px}.tab{padding:10px 16px;border-radius:8px;border:0;margin-right:8px}.active{background:#7c3aed;color:#fff}</style></head>
+<body>
+<div class="top"><div class="logo"><span>O</span> OneOnio</div><div>Frontend: OneOnio | GPU: 10.11.4.84</div></div>
+<h1>OneOnio <span style="color:#a78bfa">Dashboard</span></h1>
+<p>Text to Video • Video to Text • Text / Image / Voice - GPU Backend</p>
+
+<button class="tab active" id="t1" onclick="mode('text2video')">Text to Video</button>
+<button class="tab" id="t2" onclick="mode('video2text')">Video to Text</button>
+
+<div class="card">
+<textarea id="text" placeholder="Text লেখো - যেমন: A nurse explaining..."></textarea>
+<label>Image: <input type="file" id="img"></label>
+<label>Voice: <input type="file" id="voice"></label>
+<label>Video (Video to Text এর জন্য): <input type="file" id="video"></label>
+<br><button class="btn" onclick="send()">Send to GPU</button>
+<div id="result">Result এখানে আসবে...</div>
+</div>
+
+<script>
+let MODE = "text2video";
+function mode(m){ MODE=m; document.getElementById("t1").className="tab"+(m=="text2video"?" active":""); document.getElementById("t2").className="tab"+(m=="video2text"?" active":""); }
+
+// ===== CONFIG - শুধু এখানে বদলাবে =====
+// Frontend Server থেকে Call যাবে GPU তে - IP to IP
+// GitHub Pages + DNS এর জন্য Domain: oneonio.com - DNS -> GitHub IP 185.199.108.153 / 109 / 110 / 111
+const GPU = "http://10.11.4.84:3000";
+
+async function send(){
+  document.getElementById("result").innerText = "Sending to GPU 10.11.4.84... Mode: " + MODE;
+  let fd = new FormData();
+  fd.append("mode", MODE);
+  fd.append("text", document.getElementById("text").value);
+  if(document.getElementById("img").files[0]) fd.append("image", document.getElementById("img").files[0]);
+  if(document.getElementById("voice").files[0]) fd.append("voice", document.getElementById("voice").files[0]);
+  if(document.getElementById("video").files[0]) fd.append("video", document.getElementById("video").files[0]);
+  let r = await fetch(GPU + "/generate", {method:"POST", body: fd});
+  let j = await r.json();
+  document.getElementById("result").innerText = j.result;
+}
+</script></body></html>
