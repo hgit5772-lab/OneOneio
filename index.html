@@ -1,42 +1,229 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>OneOnio - Dashboard</title>
-<style>body{background:#0a0a1f;color:#fff;font-family:Arial;margin:0;padding:20px}.top{display:flex;justify-content:space-between}.logo span{background:#7c3aed;padding:4px 10px;border-radius:8px}.btn{background:#7c3aed;color:#fff;padding:12px 20px;border-radius:10px;border:0}.btn2{background:#1e1e3f;color:#fff;padding:12px 20px;border-radius:10px;border:1px solid #333}.card{background:#1e1e3f;padding:16px;border-radius:12px;margin-top:16px}textarea,input{width:100%;padding:12px;border-radius:8px;border:0;margin:6px 0}#result{background:#fff;color:#000;padding:12px;border-radius:8px;min-height:80px;margin-top:10px}.tab{padding:10px 16px;border-radius:8px;border:0;margin-right:8px}.active{background:#7c3aed;color:#fff}</style></head>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OneOnio AI Creative Studio</title>
+<style>
+:root{--bg:#0a0a1f;--bg2:#11112b;--card:#17172fcc;--p:#7c3aed;--p2:#a78bfa;--t:#fff;--m:#a1a1aa;--ok:#22c55e;--err:#ef4444;--line:#a78bfa2e;color-scheme:dark}
+.light{--bg:#f6f5ff;--bg2:#fff;--card:#fffd;--t:#17172f;--m:#55556a;--p2:#6d28d9;color-scheme:light}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--t);font:15px/1.5 system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button,.btn{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:8px 13px;cursor:pointer;transition:.2s}
+button:hover{border-color:var(--p2)}button:disabled,select:disabled,input:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:2px solid var(--p2);outline-offset:2px}
+nav{position:fixed;inset:0 auto 0 0;width:104px;background:var(--bg2);border-right:1px solid var(--line);display:flex;flex-direction:column;gap:6px;padding:14px 8px;overflow:auto}
+nav button{border-color:transparent;background:none;font-size:12px;padding:10px 2px}
+nav button.on{color:var(--p2);background:#7c3aed26}
+nav b{display:block;font-size:20px}
+main{margin-left:104px;padding:16px clamp(14px,4vw,48px) 60px;background:radial-gradient(60% 420px at 55% 0,#7c3aed66,transparent)}
+header{display:flex;gap:8px;justify-content:flex-end;align-items:center;flex-wrap:wrap}
+#status{margin-right:auto}
+h1{text-align:center;font-size:clamp(28px,4.5vw,46px);margin:28px 0 4px}
+.sub,.muted{color:var(--m)}.sub{text-align:center;margin-top:0}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin:18px auto;max-width:1100px;backdrop-filter:blur(14px)}
+textarea,select,input[type=text]{width:100%;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:10px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.drop{border:1px dashed var(--p2);border-radius:12px;padding:12px;text-align:center;min-width:0}
+.drop.over{background:#7c3aed33}
+img,video,audio{max-width:100%}.drop img,.drop video{max-height:150px}
+#go{background:linear-gradient(90deg,var(--p),#a855f7);color:#fff;border:0;font-weight:700;padding:12px 34px;margin-left:auto}
+.spin{width:36px;height:36px;border:4px solid var(--line);border-top-color:var(--p);border-radius:50%;animation:s 1s linear infinite;margin:10px auto}
+@keyframes s{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spin{animation-duration:4s}}
+#output{text-align:center;overflow:auto}#output img{cursor:zoom-in;max-height:520px}#output img.zoom{max-width:none;max-height:none;cursor:zoom-out}
+.err{color:var(--err)}.ok{color:var(--ok)}
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px;overflow-wrap:anywhere}
+.card img,.card video{width:100%;height:120px;object-fit:cover}
+dialog{background:var(--bg2);color:var(--t);border:1px solid var(--line);border-radius:14px;width:min(440px,92vw)}
+@media(max-width:640px){nav{inset:auto 0 0 0;width:auto;flex-direction:row;padding:4px;z-index:5}nav .logo{display:none}nav button{min-width:66px}main{margin:0;padding-bottom:100px}}
+</style>
+</head>
 <body>
-<div class="top"><div class="logo"><span>O</span> OneOnio</div><div>Frontend: OneOnio | GPU: 10.11.4.84</div></div>
-<h1>OneOnio <span style="color:#a78bfa">Dashboard</span></h1>
-<p>Text to Video • Video to Text • Text / Image / Voice - GPU Backend</p>
+<nav id="nav" aria-label="Main">
+<div class="logo" style="text-align:center"><svg width="42" height="42" viewBox="0 0 42 42" role="img" aria-label="OneOnio"><circle cx="21" cy="21" r="18" fill="#7c3aed"/><path d="M17 13l13 8-13 8z" fill="#fff"/></svg></div>
+</nav>
+<main>
+<header>
+<span id="status" class="muted">Server not tested</span>
+<button id="test">Test connection</button>
+<span class="muted" title="Needs a backend account system">Credits: —</span>
+<button id="bell" aria-label="Notifications">🔔</button>
+<button id="user" aria-label="Profile">👤</button>
+<button id="theme">Theme</button>
+<button id="gear">Settings</button>
+</header>
+<p id="warn" class="panel err" hidden></p>
+<h1>Create Anything. Imagine Everything.</h1>
+<p class="sub">Turn your ideas into stunning videos, images, and audio with AI-powered creativity.</p>
+<div id="stats" class="row" style="justify-content:center;gap:28px"></div>
 
-<button class="tab active" id="t1" onclick="mode('text2video')">Text to Video</button>
-<button class="tab" id="t2" onclick="mode('video2text')">Video to Text</button>
-
-<div class="card">
-<textarea id="text" placeholder="Text লেখো - যেমন: A nurse explaining..."></textarea>
-<label>Image: <input type="file" id="img"></label>
-<label>Voice: <input type="file" id="voice"></label>
-<label>Video (Video to Text এর জন্য): <input type="file" id="video"></label>
-<br><button class="btn" onclick="send()">Send to GPU</button>
-<div id="result">Result এখানে আসবে...</div>
+<section class="panel" id="studio">
+<h2 id="title"></h2>
+<div id="textBox">
+<textarea id="text" rows="4" maxlength="2000" aria-label="Prompt" placeholder="A professional nurse explaining modern healthcare in a beautiful hospital, cinematic lighting"></textarea>
+<div class="row"><span id="count" class="muted">0/2000</span><button id="example">Use example</button><button id="random">Random prompt</button><button id="clear">Clear prompt</button></div>
+<input type="text" id="negative" placeholder="Negative prompt (enable extra fields in Settings)" aria-label="Negative prompt">
 </div>
+<div class="grid" id="uploads" style="margin-top:12px"></div>
+<div class="grid" style="margin-top:12px">
+<label>Output type<select id="output_type"><option>Auto<option>Video<option>Image<option>Audio</select></label>
+<label>Duration<select id="duration"><option value="5">5 seconds<option value="10">10 seconds<option value="15">15 seconds<option value="30">30 seconds</select></label>
+<label>Aspect ratio<select id="aspect"><option>16:9<option>9:16<option>1:1</select></label>
+<label>Style<select id="style"><option>Realistic<option>Cinematic<option>Anime<option>3D<option>Photorealistic<option>Artistic</select></label>
+<label>Quality<select id="quality"><option>Standard<option>High<option>Ultra</select></label>
+<label>Sound<select id="sound"><option value="auto">Automatic sound<option value="clone">Clone my voice<option value="male_1">Voice 1 (male)<option value="female_2">Voice 2 (female)<option value="male_3">Voice 3 (male)<option value="female_4">Voice 4 (female)<option value="none">No sound</select></label>
+</div>
+<div class="row"><label><input type="checkbox" id="music"> Background music matched to prompt</label></div>
+<div class="row"><label id="consentRow" hidden><input type="checkbox" id="consent"> This is my own voice, or I have the speaker’s explicit permission.</label></div>
+<div class="row"><span id="msg" role="alert"></span><button id="cancel" hidden>Cancel</button><button id="go">Generate</button></div>
+</section>
+
+<section class="panel"><h2>Result</h2><div id="output"><p class="muted">Your creation will appear here. Pick a mode, add your input, then select Generate.</p></div></section>
+<section class="panel" id="assets"><div class="row"><h2>My creations</h2><input type="text" id="search" placeholder="Search prompts" style="max-width:260px;margin-left:auto"></div><div class="grid" id="history"></div></section>
+</main>
+
+<dialog id="dlg"><h3 id="dTitle"></h3><div id="dBody"></div><div id="cfg">
+<label>Backend URL<input type="text" id="api"></label>
+<label class="row"><input type="checkbox" id="extras"> My backend accepts style, quality, output_type, negative_prompt and music</label></div>
+<form method="dialog" class="row"><button>Close</button></form></dialog>
 
 <script>
-let MODE = "text2video";
-function mode(m){ MODE=m; document.getElementById("t1").className="tab"+(m=="text2video"?" active":""); document.getElementById("t2").className="tab"+(m=="video2text"?" active":""); }
+const CONFIG={api:'http://10.104.4.84:3000',timeout:600000,maxMB:{image:10,voice:20,video:100},
+stats:[['60+','Creative templates'],['2M+','Creations'],['96%','Generation success'],['4.9/5','User rating']]}; // sample marketing values: replace or set to []
+const MODES={
+text_to_video:{name:'Text to Video',icon:'🎬',need:['text'],may:[],video:1},
+video_to_text:{name:'Video to Text',icon:'📝',need:['video'],may:[]},
+text_to_image:{name:'Text to Image',icon:'🖼️',need:['text'],may:[],shape:1},
+image_to_video:{name:'Image to Video',icon:'🎞️',need:['image'],may:['text'],video:1},
+text_to_audio:{name:'Text to Audio',icon:'🔊',need:['text'],may:[]}};
+const TYPES={image:['jpg','jpeg','png','webp'],voice:['mp3','wav','m4a','webm','ogg','mp4'],video:['mp4','webm','mov']};
+const PROMPTS=['A paper boat sailing through a neon city after rain, cinematic','A calm doctor explaining heart health in a bright clinic, realistic','A red fox running across fresh snow at sunrise, slow motion','A floating island market at dusk, detailed 3D style'];
+const $=id=>document.getElementById(id);
+const el=(tag,props={},...kids)=>{const n=Object.assign(document.createElement(tag),props);n.append(...kids);return n};
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+let mode='text_to_video',files={},controller=null,recorder=null,api=store.get('api',CONFIG.api);
 
-// ===== CONFIG - শুধু এখানে বদলাবে =====
-// Frontend Server থেকে Call যাবে GPU তে - IP to IP
-// GitHub Pages + DNS এর জন্য Domain: oneonio.com - DNS -> GitHub IP 185.199.108.153 / 109 / 110 / 111
-const GPU = "http://10.11.4.84:3000";
-
-async function send(){
-  document.getElementById("result").innerText = "Sending to GPU 10.11.4.84... Mode: " + MODE;
-  let fd = new FormData();
-  fd.append("mode", MODE);
-  fd.append("text", document.getElementById("text").value);
-  if(document.getElementById("img").files[0]) fd.append("image", document.getElementById("img").files[0]);
-  if(document.getElementById("voice").files[0]) fd.append("voice", document.getElementById("voice").files[0]);
-  if(document.getElementById("video").files[0]) fd.append("video", document.getElementById("video").files[0]);
-  let r = await fetch(GPU + "/generate", {method:"POST", body: fd});
-  let j = await r.json();
-  document.getElementById("result").innerText = j.result;
+const message=(t,c='err')=>{$('msg').textContent=t;$('msg').className=c};
+function safeUrl(u){if(!u)return null;try{const x=new URL(u,api+'/');return['http:','https:','blob:'].includes(x.protocol)?x.href:null}catch{return null}}
+async function request(path,options={},ms=10000,ctl=new AbortController()){
+ const timer=setTimeout(()=>ctl.abort('timeout'),ms);
+ try{return await fetch(api+path,{...options,signal:ctl.signal})}
+ catch(e){throw Error(ctl.signal.aborted?(ctl.signal.reason==='timeout'?'The server took too long to respond.':'Cancelled in this browser. The server may still be working.'):'Cannot reach the server. Check VPN, HTTPS and CORS.')}
+ finally{clearTimeout(timer)}
 }
-</script></body></html>
+function warn(){const bad=location.protocol==='https:'&&api.startsWith('http:');$('warn').hidden=!bad;$('warn').textContent=bad?'This HTTPS page cannot safely call an HTTP server, so the browser will block it. Set an HTTPS backend URL in Settings.':''}
+
+function setFile(kind,file){
+ if(file){const ext=file.name.split('.').pop().toLowerCase();
+  if(!TYPES[kind].includes(ext))return message('Unsupported '+kind+' format: .'+ext);
+  if(file.size>CONFIG.maxMB[kind]*1048576)return message(kind+' must be under '+CONFIG.maxMB[kind]+' MB.')}
+ if(files[kind])URL.revokeObjectURL(files[kind].url);
+ if(file)files[kind]={file,url:URL.createObjectURL(file)};else delete files[kind];
+ message('');drawUploads();
+}
+function allowed(){const m=MODES[mode],a=[...m.need,...m.may];if($('sound').value==='clone'&&mode!=='video_to_text'&&mode!=='text_to_image')a.push('voice');return a}
+function drawUploads(){
+ $('uploads').replaceChildren(...['image','voice','video'].filter(k=>allowed().includes(k)||files[k]).map(kind=>{
+  const input=el('input',{type:'file',hidden:true,accept:TYPES[kind].map(x=>'.'+x).join(),onchange:e=>setFile(kind,e.target.files[0])});
+  const box=el('div',{className:'drop'},el('p',{textContent:'Drop '+kind+' here'}),input,el('button',{textContent:'Browse files',onclick:()=>input.click()}));
+  box.ondragover=e=>{e.preventDefault();box.classList.add('over')};box.ondragleave=()=>box.classList.remove('over');
+  box.ondrop=e=>{e.preventDefault();box.classList.remove('over');setFile(kind,e.dataTransfer.files[0])};
+  if(kind==='voice')box.append(el('button',{textContent:recorder?'Stop recording':'Record voice',onclick:record}));
+  const f=files[kind];if(f)box.append(el(kind==='image'?'img':kind==='voice'?'audio':'video',{src:f.url,controls:true,alt:'Preview'}),el('div',{textContent:f.file.name}),el('button',{textContent:'Remove',onclick:()=>setFile(kind)}));
+  return box}));
+}
+async function record(){
+ if(recorder){recorder.stop();return}
+ try{const stream=await navigator.mediaDevices.getUserMedia({audio:true}),chunks=[];
+  recorder=new MediaRecorder(stream);recorder.ondataavailable=e=>chunks.push(e.data);
+  recorder.onstop=()=>{const type=recorder.mimeType||'audio/webm',ext=type.includes('mp4')?'m4a':type.includes('ogg')?'ogg':'webm';stream.getTracks().forEach(t=>t.stop());recorder=null;setFile('voice',new File(chunks,'recording.'+ext,{type}));drawUploads()};
+  recorder.start();drawUploads()}
+ catch{recorder=null;message('Microphone unavailable. Allow access in your browser, or upload a file.')}
+}
+function sync(){
+ const m=MODES[mode],x=$('extras').checked;
+ $('title').textContent=m.name;$('textBox').hidden=!allowed().includes('text');
+ $('duration').disabled=!m.video;$('aspect').disabled=!(m.video||m.shape);
+ for(const id of['output_type','style','quality','negative','music'])$(id).disabled=!x;
+ $('sound').disabled=!(m.video||mode==='text_to_audio');
+ $('consentRow').hidden=$('sound').disabled||$('sound').value!=='clone';
+ document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.m===mode));
+ drawUploads();
+}
+async function generate(){
+ const m=MODES[mode],text=$('text').value.trim(),ok=allowed(),clone=!$('consentRow').hidden;
+ const extra=Object.keys(files).filter(k=>!ok.includes(k));
+ if(extra.length)return message(m.name+' does not use your '+extra.join(', ')+'. Remove it or change mode.');
+ const missing=m.need.filter(k=>k==='text'?!text:!files[k]);if(missing.length)return message('Add your '+missing.join(', ')+' first.');
+ if(clone&&(!files.voice||!$('consent').checked))return message('Voice cloning needs a voice sample and your consent confirmation.');
+ const fd=new FormData();fd.append('mode',mode);
+ if(ok.includes('text')&&text)fd.append('text',text);
+ for(const k in files)fd.append(k,files[k].file);
+ if(!$('sound').disabled)fd.append('sound_mode',$('sound').value);
+ if(m.video)fd.append('duration',$('duration').value);
+ if(m.video||m.shape)fd.append('aspect',$('aspect').value);
+ if($('extras').checked){for(const id of['output_type','style','quality'])fd.append(id,$(id).value);fd.append('negative_prompt',$('negative').value);fd.append('music',$('music').checked)}
+ const meta={mode,prompt:text,duration:m.video?$('duration').value+'s':'',aspect:(m.video||m.shape)?$('aspect').value:'',quality:$('extras').checked?$('quality').value:''};
+ controller=new AbortController();$('go').disabled=true;$('cancel').hidden=false;message('');
+ $('output').replaceChildren(el('div',{className:'spin'}),el('p',{textContent:'Generating. Waiting for the server…'}));
+ try{
+  const r=await request('/generate',{method:'POST',body:fd},CONFIG.timeout,controller);
+  let d;try{d=await r.json()}catch{throw Error('The server did not return valid JSON (HTTP '+r.status+').')}
+  if(!r.ok||d?.result!=='success')throw Error(d?.error||d?.message||'Generation failed (HTTP '+r.status+').');
+  const item={...meta,id:d.id||d.job_id||'',score:d.quality_score??'',time:Date.now(),video:safeUrl(d.video_url),image:safeUrl(d.image_url),audio:safeUrl(d.audio_url),out:d.text||d.transcript||d.description||''};
+  if(!item.video&&!item.image&&!item.audio&&!item.out)throw Error('The server reported success but returned no output.');
+  show(item);const h=store.get('history',[]);h.unshift(item);store.set('history',h.slice(0,50));drawHistory();message('Generation complete.','ok');
+ }catch(e){$('output').replaceChildren(el('p',{className:'err',textContent:e.message}))}
+ finally{$('go').disabled=false;$('cancel').hidden=true;controller=null}
+}
+async function download(url,name){
+ try{const r=await fetch(url);if(!r.ok)throw 0;const u=URL.createObjectURL(await r.blob());el('a',{href:u,download:name}).click();setTimeout(()=>URL.revokeObjectURL(u),5000)}
+ catch{window.open(url,'_blank','noopener')}
+}
+function show(i){
+ const nodes=[];
+ for(const[k,tag,ext]of[['video','video','mp4'],['image','img','png'],['audio','audio','wav']]){if(!i[k])continue;
+  const n=el(tag,{src:i[k],controls:true,alt:i.prompt});if(k==='image')n.onclick=()=>n.classList.toggle('zoom');
+  nodes.push(n,el('div',{},el('button',{textContent:'Download '+k,onclick:()=>download(i[k],'oneonio-'+i.time+'.'+ext)})))}
+ if(i.out)nodes.push(el('p',{textContent:i.out}),el('button',{textContent:'Download text',onclick:()=>download(URL.createObjectURL(new Blob([i.out])),'oneonio.txt')}));
+ const info=[['Mode',MODES[i.mode]?.name],['Prompt',i.prompt],['Duration',i.duration],['Aspect ratio',i.aspect],['Quality',i.quality],['Quality score',i.score],['Created',new Date(i.time).toLocaleString()],['ID',i.id]];
+ nodes.push(...info.filter(x=>x[1]!==''&&x[1]!=null).map(([a,b])=>el('div',{className:'muted',textContent:a+': '+b})));
+ $('output').replaceChildren(...nodes);
+}
+function drawHistory(){
+ const q=$('search').value.toLowerCase(),list=store.get('history',[]).filter(i=>i.prompt.toLowerCase().includes(q));
+ $('history').replaceChildren(...list.map(i=>el('div',{className:'card'},
+  i.image?el('img',{src:i.image,alt:''}):i.video?el('video',{src:i.video,preload:'metadata',muted:true}):el('div',{textContent:MODES[i.mode]?.icon}),
+  el('div',{textContent:i.prompt||MODES[i.mode]?.name}),el('small',{className:'muted',textContent:new Date(i.time).toLocaleDateString()}),
+  el('div',{className:'row'},el('button',{textContent:'Preview',onclick:()=>{show(i);$('output').scrollIntoView()}}),
+  el('button',{textContent:'Download',onclick:()=>{const u=i.video||i.image||i.audio||URL.createObjectURL(new Blob([i.out]));download(u,'oneonio-'+i.time+(i.video?'.mp4':i.image?'.png':i.audio?'.wav':'.txt'))}}),
+  el('button',{textContent:'Delete',onclick:()=>{store.set('history',store.get('history',[]).filter(x=>x.time!==i.time));drawHistory()}})))));
+ if(!list.length)$('history').append(el('p',{className:'muted',textContent:'No creations yet. Your results will be saved here.'}));
+}
+function dialog(title,body,cfg){$('dTitle').textContent=title;$('dBody').textContent=body;$('cfg').hidden=!cfg;$('dlg').showModal()}
+
+for(const[k,m]of Object.entries(MODES)){const b=el('button',{onclick:()=>{mode=k;sync();$('studio').scrollIntoView({behavior:'smooth'})}},el('b',{textContent:m.icon}),m.name);b.dataset.m=k;$('nav').append(b)}
+$('nav').append(el('button',{onclick:()=>$('assets').scrollIntoView({behavior:'smooth'})},el('b',{textContent:'📁'}),'My creations'));
+$('stats').append(...CONFIG.stats.map(([a,b])=>el('div',{},el('strong',{textContent:a+' '}),el('span',{className:'muted',textContent:b}))));
+$('text').oninput=()=>$('count').textContent=$('text').value.length+'/2000';
+const setText=t=>{$('text').value=t;$('text').oninput()};
+$('example').onclick=()=>setText($('text').placeholder);$('clear').onclick=()=>setText('');
+$('random').onclick=()=>setText(PROMPTS[Math.random()*PROMPTS.length|0]);
+$('sound').onchange=sync;$('go').onclick=generate;$('cancel').onclick=()=>controller?.abort();$('search').oninput=drawHistory;
+$('bell').onclick=()=>dialog('Notifications','No notifications.');
+$('user').onclick=()=>dialog('Profile','Sign-in is unavailable until your backend provides user accounts.');
+$('gear').onclick=()=>dialog('Settings','',true);
+$('api').value=api;$('api').onchange=()=>{api=$('api').value.trim().replace(/\/+$/,'')||CONFIG.api;store.set('api',api);warn()};
+$('extras').checked=store.get('extras',false);$('extras').onchange=()=>{store.set('extras',$('extras').checked);sync()};
+$('theme').onclick=()=>store.set('light',document.body.classList.toggle('light'));
+document.body.classList.toggle('light',store.get('light',false));
+$('test').onclick=async()=>{const s=$('status');s.textContent='Testing…';s.className='muted';
+ try{const r=await request('/health');s.textContent=r.ok?'Server online':'Server reachable, /health returned '+r.status;s.className=r.ok?'ok':'muted'}
+ catch(e){s.textContent='Offline: '+e.message;s.className='err'}};
+warn();sync();drawHistory();
+</script>
+</body>
+</html>
