@@ -32,7 +32,6 @@ img,video,audio{max-width:100%}.drop img,.drop video{max-height:150px}
 #go{background:linear-gradient(90deg,var(--p),#a855f7);color:#fff;border:0;font-weight:700;padding:12px 34px;margin-left:auto}
 .spin{width:36px;height:36px;border:4px solid var(--line);border-top-color:var(--p);border-radius:50%;animation:s 1s linear infinite;margin:10px auto}
 @keyframes s{to{transform:rotate(360deg)}}
-@media(prefers-reduced-motion:reduce){.spin{animation-duration:4s}}
 #output{text-align:center;overflow:auto}#output img{cursor:zoom-in;max-height:520px}#output img.zoom{max-width:none;max-height:none;cursor:zoom-out}
 .err{color:var(--err)}.ok{color:var(--ok)}
 .card{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px;overflow-wrap:anywhere}
@@ -64,7 +63,7 @@ h1{font-style:italic;font-size:clamp(32px,5vw,58px);background:linear-gradient(9
 <header>
 <span id="status" class="muted">Server not tested</span>
 <button id="test">Test connection</button>
-<span class="muted" title="Needs a backend account system">Credits: —</span>
+<span class="muted">Credits: —</span>
 <button id="bell" aria-label="Notifications">🔔</button>
 <button id="user" aria-label="Profile">👤</button>
 <button id="theme">Theme</button>
@@ -103,7 +102,7 @@ h1{font-style:italic;font-size:clamp(32px,5vw,58px);background:linear-gradient(9
 <label class="row"><input type="checkbox" id="extras"> My backend accepts style, quality, output_type, negative_prompt and music</label></div>
 <form method="dialog" class="row"><button>Close</button></form></dialog>
 <script>
-const CONFIG={api:'http://10.11.4.84:3000',timeout:600000,maxMB:{image:10,voice:20,video:100},stats:[]};
+const CONFIG={api:'http://10.10.3.60',timeout:600000,maxMB:{image:10,voice:20,video:100},stats:[]};
 const MODES={
 text_to_video:{name:'Text to Video',icon:'🎬',need:['text'],may:[],video:1,c:'#7c3aed',hint:'Turn a scene description into motion'},
 text_to_image:{name:'Text to Image',icon:'🖼️',need:['text'],may:[],shape:1,c:'#0ea5e9',hint:'Create artwork from your words'},
