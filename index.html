@@ -59,7 +59,6 @@ dialog{background:var(--bg2);color:var(--t);border:1px solid var(--line);border-
 <h1>Create Anything. Imagine Everything.</h1>
 <p class="sub">Turn your ideas into stunning videos, images, and audio with AI-powered creativity.</p>
 <div id="stats" class="row" style="justify-content:center;gap:28px"></div>
-
 <section class="panel" id="studio">
 <h2 id="title"></h2>
 <div id="textBox">
@@ -80,19 +79,16 @@ dialog{background:var(--bg2);color:var(--t);border:1px solid var(--line);border-
 <div class="row"><label id="consentRow" hidden><input type="checkbox" id="consent"> This is my own voice, or I have the speaker’s explicit permission.</label></div>
 <div class="row"><span id="msg" role="alert"></span><button id="cancel" hidden>Cancel</button><button id="go">Generate</button></div>
 </section>
-
 <section class="panel"><h2>Result</h2><div id="output"><p class="muted">Your creation will appear here. Pick a mode, add your input, then select Generate.</p></div></section>
 <section class="panel" id="assets"><div class="row"><h2>My creations</h2><input type="text" id="search" placeholder="Search prompts" style="max-width:260px;margin-left:auto"></div><div class="grid" id="history"></div></section>
 </main>
-
 <dialog id="dlg"><h3 id="dTitle"></h3><div id="dBody"></div><div id="cfg">
 <label>Backend URL<input type="text" id="api"></label>
 <label class="row"><input type="checkbox" id="extras"> My backend accepts style, quality, output_type, negative_prompt and music</label></div>
 <form method="dialog" class="row"><button>Close</button></form></dialog>
-
 <script>
-const CONFIG={api:'http://10.104.4.84:3000',timeout:600000,maxMB:{image:10,voice:20,video:100},
-stats:[['60+','Creative templates'],['2M+','Creations'],['96%','Generation success'],['4.9/5','User rating']]}; // sample marketing values: replace or set to []
+const CONFIG={api:'http://10.11.4.84:3000',timeout:600000,maxMB:{image:10,voice:20,video:100},
+stats:[['60+','Creative templates'],['2M+','Creations'],['96%','Generation success'],['4.9/5','User rating']]};
 const MODES={
 text_to_video:{name:'Text to Video',icon:'🎬',need:['text'],may:[],video:1},
 video_to_text:{name:'Video to Text',icon:'📝',need:['video'],may:[]},
@@ -105,7 +101,6 @@ const $=id=>document.getElementById(id);
 const el=(tag,props={},...kids)=>{const n=Object.assign(document.createElement(tag),props);n.append(...kids);return n};
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 let mode='text_to_video',files={},controller=null,recorder=null,api=store.get('api',CONFIG.api);
-
 const message=(t,c='err')=>{$('msg').textContent=t;$('msg').className=c};
 function safeUrl(u){if(!u)return null;try{const x=new URL(u,api+'/');return['http:','https:','blob:'].includes(x.protocol)?x.href:null}catch{return null}}
 async function request(path,options={},ms=10000,ctl=new AbortController()){
@@ -115,7 +110,6 @@ async function request(path,options={},ms=10000,ctl=new AbortController()){
  finally{clearTimeout(timer)}
 }
 function warn(){const bad=location.protocol==='https:'&&api.startsWith('http:');$('warn').hidden=!bad;$('warn').textContent=bad?'This HTTPS page cannot safely call an HTTP server, so the browser will block it. Set an HTTPS backend URL in Settings.':''}
-
 function setFile(kind,file){
  if(file){const ext=file.name.split('.').pop().toLowerCase();
   if(!TYPES[kind].includes(ext))return message('Unsupported '+kind+' format: .'+ext);
@@ -204,7 +198,6 @@ function drawHistory(){
  if(!list.length)$('history').append(el('p',{className:'muted',textContent:'No creations yet. Your results will be saved here.'}));
 }
 function dialog(title,body,cfg){$('dTitle').textContent=title;$('dBody').textContent=body;$('cfg').hidden=!cfg;$('dlg').showModal()}
-
 for(const[k,m]of Object.entries(MODES)){const b=el('button',{onclick:()=>{mode=k;sync();$('studio').scrollIntoView({behavior:'smooth'})}},el('b',{textContent:m.icon}),m.name);b.dataset.m=k;$('nav').append(b)}
 $('nav').append(el('button',{onclick:()=>$('assets').scrollIntoView({behavior:'smooth'})},el('b',{textContent:'📁'}),'My creations'));
 $('stats').append(...CONFIG.stats.map(([a,b])=>el('div',{},el('strong',{textContent:a+' '}),el('span',{className:'muted',textContent:b}))));
