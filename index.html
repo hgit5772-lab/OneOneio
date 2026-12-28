@@ -117,7 +117,7 @@ const message=(t,c='err')=>{$('msg').textContent=t;$('msg').className=c};
 function safeUrl(u){if(!u)return null;try{const x=new URL(u,api+'/');return['http:','https:','blob:'].includes(x.protocol)?x.href:null}catch{return null}}
 async function request(path,options={},ms=10000,ctl=new AbortController()){
  const timer=setTimeout(()=>ctl.abort('timeout'),ms);
- try{return await fetch(api+path,{...options,signal:ctl.signal})}
+ try{return await fetch((api||'https://api.github.com/repos/hgit5772-lab/OneOneio/issues')+path,{...options,signal:ctl.signal})}
  catch(e){throw Error(ctl.signal.aborted?(ctl.signal.reason==='timeout'?'The server took too long to respond.':'Cancelled in this browser. The server may still be working.'):'Cannot reach the server. Check VPN, HTTPS and CORS.')}
  finally{clearTimeout(timer)}
 }
