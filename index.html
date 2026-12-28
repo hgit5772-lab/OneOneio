@@ -98,13 +98,11 @@ h1{font-style:italic;font-size:clamp(32px,5vw,58px);background:linear-gradient(9
 <section class="panel" id="assets"><div class="row"><h2>My creations</h2><input type="text" id="search" placeholder="Search prompts" style="max-width:260px;margin-left:auto"></div><div class="grid" id="history"></div></section>
 </main>
 <dialog id="dlg"><h3 id="dTitle"></h3><div id="dBody"></div><div id="cfg">
-<label>Backend URL (Secure Tunnel URL)<input type="text" id="api" placeholder="https://your-secure-tunnel-url"></label>
+<label>Backend URL (Fixed - Direct GPU Server)<input type="text" id="api" readonly></label>
 <label class="row"><input type="checkbox" id="extras"> My backend accepts style, quality, output_type, negative_prompt and music</label></div>
 <form method="dialog" class="row"><button>Close</button></form></dialog>
 <script>
-// EDITED: Old backend cleared. No IP, no Port, no hardcoded backend in HTML.
-// Backend URL is set only in Settings -> saved in this browser only. That URL should be your Secure Tunnel URL for your GPU Server.
-const CONFIG={api:'',timeout:600000,maxMB:{image:10,voice:20,video:100},stats:[]};
+const CONFIG={api:'https://oneonio.874b28a4-7590-488c-8081-f4ce44300260.cfargotunnel.com',timeout:600000,maxMB:{image:10,voice:20,video:100},stats:[]};
 const MODES={
 text_to_video:{name:'Text to Video',icon:'🎬',need:['text'],may:[],video:1,c:'#7c3aed',hint:'Turn a scene description into motion'},
 text_to_image:{name:'Text to Image',icon:'🖼️',need:['text'],may:[],shape:1,c:'#0ea5e9',hint:'Create artwork from your words'},
@@ -114,13 +112,11 @@ const PROMPTS=['A paper boat sailing through a neon city after rain, cinematic',
 const $=id=>document.getElementById(id);
 const el=(tag,props={},...kids)=>{const n=Object.assign(document.createElement(tag),props);n.append(...kids);return n};
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
-// CLEAR OLD BACKEND: if browser still has old tailnet / private IP saved, delete it once
-try{const old=store.get('api','');if(old&&(/tail2c5dc2|testlinux|10\.11\./.test(old))){localStorage.removeItem('api');}}catch{}
-let mode='text_to_video',files={},controller=null,recorder=null,api=store.get('api',CONFIG.api)||'';
+try{localStorage.removeItem('api');}catch{}
+let mode='text_to_video',files={},controller=null,recorder=null,api=CONFIG.api;
 const message=(t,c='err')=>{$('msg').textContent=t;$('msg').className=c};
 function safeUrl(u){if(!u)return null;try{const x=new URL(u,api+'/');return['http:','https:','blob:'].includes(x.protocol)?x.href:null}catch{return null}}
 async function request(path,options={},ms=10000,ctl=new AbortController()){
- if(!api) throw Error('Backend URL set kora NAI. Settings e giye GPU Server er Secure Tunnel URL ta bosao.');
  const timer=setTimeout(()=>ctl.abort('timeout'),ms);
  try{return await fetch(api+path,{...options,signal:ctl.signal})}
  catch(e){throw Error(ctl.signal.aborted?(ctl.signal.reason==='timeout'?'The server took too long to respond.':'Cancelled in this browser. The server may still be working.'):'Cannot reach the server. Check Tunnel, HTTPS and CORS.')}
@@ -235,7 +231,7 @@ $('sound').onchange=sync;$('go').onclick=generate;$('cancel').onclick=()=>contro
 $('bell').onclick=()=>dialog('Notifications','No notifications.');
 $('user').onclick=()=>dialog('Profile','Sign-in is unavailable until your backend provides user accounts.');
 $('gear').onclick=()=>dialog('Settings','',true);
-$('api').value=api;$('api').onchange=()=>{api=$('api').value.trim().replace(/\/+$/,'')||'';store.set('api',api);warn()};
+$('api').value=api;
 $('extras').checked=store.get('extras',false);$('extras').onchange=()=>{store.set('extras',$('extras').checked);sync()};
 $('theme').onclick=()=>store.set('light',document.body.classList.toggle('light'));
 document.body.classList.toggle('light',store.get('light',false));
